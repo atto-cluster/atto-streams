@@ -1,0 +1,33 @@
+// atto-streams: Atto contract fixture — NOT_EXECUTED.
+//
+// The org language policy (README.md) names Rust and Atto as the only
+// implementation and testing languages. tests/model.rs carries the Rust
+// contract model; this file mirrors the same rules in Atto. The Atto
+// backend for this repo has not been verified yet, so every case here is
+// NOT_EXECUTED until a backend lands and this file actually runs. Skipped
+// cases never count as passing.
+use namespace streams;
+
+// Positive: a consumer group offset advances once per record. Each
+// record is consumed by the group exactly once at the offset level.
+pub fnc offset_advances(int committed, int consumed) -> bool {
+  return committed == consumed;
+}
+
+// Positive: replay from any retained offset. A consumer may rewind to
+// any offset still inside the retention window.
+pub fnc replayable(int offset, int retention_start, int retention_end) -> bool {
+  return offset >= retention_start && offset <= retention_end;
+}
+
+// Negative: retention evicts the tail, never the head. An offset before
+// the retention start is gone; a consumer that asks for it is told.
+pub fnc retention_evicts_tail(int offset, int retention_start) -> bool {
+  return offset >= retention_start;
+}
+
+// Negative: an unacknowledged record is re-delivered. At-least-once:
+// no ack, no offset advance, re-delivery on reconnect.
+pub fnc unacked_redelivered(int acked) -> bool {
+  return acked == 1;
+}
